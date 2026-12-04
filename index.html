@@ -204,6 +204,8 @@ const dauer=s=>s<60?s+' s':s<3600?Math.round(s/60)+' min':fmt(s/3600,1)+' h';
 const TYP={dip:'Dip-Kauf',momentum:'Momentum',frueh:'Früh-Einstieg',wallets:'Kluge Wallets'};
 let cfg={url:'',code:''},Z=null,fehler='',timer=null;
 try{cfg=JSON.parse(localStorage.getItem('soulConn')||'null')||cfg}catch(e){}
+// Direkt vom Laptop geöffnet (http://localhost:8891): der Laptop gibt Adresse und Code selbst mit.
+if(window.SOUL_LOKAL&&SOUL_LOKAL.code){cfg={url:location.origin,code:SOUL_LOKAL.code}}
 $('#cUrl').value=cfg.url;$('#cCode').value=cfg.code;
 
 async function api(path,opt={}){
@@ -266,7 +268,7 @@ try{const v=localStorage.getItem('soulTab');if(v&&$('#v-'+v))show(v)}catch(e){}
 laden();timer=setInterval(()=>{if(!document.hidden)laden()},3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)laden()});
 }
-if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if('serviceWorker' in navigator&&location.hostname.endsWith('github.io')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 </script>
 </body>
 </html>
