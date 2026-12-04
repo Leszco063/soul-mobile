@@ -226,8 +226,8 @@ const ava=s=>`<div class="ava" style="background:${col(s)}">${esc(String(s)[0]||
 
 function render(){
   const ok=Z&&!fehler;
-  $('#dot').className='dot '+(!ok?'':Z.gestoppt||Z.pause?'halt':'on');
-  $('#stateTxt').textContent=fehler==='setup'?'nicht verbunden':!ok?'offline':Z.gestoppt?'gestoppt':Z.pause?'Pause':'live';
+  $('#dot').className='dot '+(!ok?'':Z.gestoppt||Z.pause||Z.datenpause?'halt':'on');
+  $('#stateTxt').textContent=fehler==='setup'?'nicht verbunden':!ok?'offline':Z.gestoppt?'gestoppt':Z.datenpause?'Datenpause':Z.pause?'Pause':'live';
   $('#stopBtn').textContent=Z&&Z.gestoppt?'Weiter':'Stopp';$('#stopBtn').classList.toggle('resume',!!(Z&&Z.gestoppt));
   $('#warn').innerHTML=fehler==='setup'?'<div class="banner">Noch nicht verbunden. Trag unter <b>Bots</b> → Verbindung die Tailscale-Adresse deines Laptops und den Code ein.</div>':fehler?`<div class="banner">${esc(fehler)}${Z?' – du siehst den letzten Stand.':''}</div>`:'';
   if(!Z){drawEq();return}
