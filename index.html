@@ -97,6 +97,9 @@ h2{font-size:17px;font-weight:600;margin:22px 4px 10px}
     <div class="kpi"><b class="num" id="kPos">–</b><span>Offen</span></div>
   </div>
   <div class="fresh" id="fresh"></div>
+  <h2 class="sec" style="margin:18px 4px 8px;font-size:17px">Gewinnverteilung</h2>
+  <div class="list" id="vert"><div class="empty">Kommt mit den ersten Gewinnen.</div></div>
+  <p class="note">Rücklage für Steuern ist eine Annahme (30 %), kein Steuersatz – den legt ein Steuerberater fest. Verluste werden nicht verteilt.</p>
   <p class="note">Gerechnet auf der echten Bonding Curve: 1,25 % Gebühr je Seite, Kursbewegung durch die eigene Order, Prioritätsgebühr, Ausführung erst beim nächsten Trade. Nur Spielgeld.</p>
 </section>
 
@@ -234,6 +237,9 @@ function render(){
   const g=Z.gesamt,ch=g.wert-g.start;
   $('#bal').textContent=sol(g.wert);$('#chg').innerHTML=esc(sgn(ch)+' seit Start ('+pct(ch/g.start)+')')+'<br><span class="muted">heute '+esc(sgn(g.heute))+'</span>';$('#chg').className='chg num '+(ch>=0?'up':'down');
   $('#kTrades').textContent=g.trades;$('#kHit').textContent=g.treffer==null?'–':fmt(g.treffer*100,0)+' %';$('#kPos').textContent=Z.positionen.length;
+  const v=Z.verteilung;
+  if(v){const zeile=(n,w)=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div class="t" style="font-weight:500">${esc(n)}</div><div class="r num">${sol(w)}</div></div>`;
+    $('#vert').innerHTML=v.gewinn>0?zeile('Gewinn nach Gebühren',v.gewinn)+zeile('Rücklage Steuern',v.steuer_ruecklage)+zeile('SOUL (Reinvest 50 %)',v.soul)+Object.entries(v.personen).map(([n,w])=>zeile(n,w)).join(''):`<div class="empty">Gerade kein Gewinn zu verteilen (${esc(sgn(v.gewinn))}).</div>`}
   const alt=Math.round((Date.now()-Z.daten_ms)/1000);
   $('#fresh').className='fresh'+(alt>120?' alt':'');$('#fresh').textContent=Z.daten_ms?(alt>120?`Letzter echter Trade vor ${dauer(alt)} – läuft der Recorder?`:`Echte Daten, letzter Trade vor ${dauer(Math.max(0,alt))}`):'Noch keine Daten vom Recorder';
   const b=$('#posBadge');b.textContent=Z.positionen.length;b.style.display=Z.positionen.length?'grid':'none';
