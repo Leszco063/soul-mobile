@@ -1,6 +1,6 @@
 # SOUL Paper – Handy-App
 
-Paper-Trading-Ansicht für das Memecoin-Modul von SOUL. **Nur Spielgeld, modellierte Kurse, kein Echtgeld.**
+Paper-Trading-Ansicht für das Memecoin-Modul von SOUL. **Nur Spielgeld, echte Live-Kurse vom eigenen Laptop, kein Echtgeld.**
 Die App kann keine Wallet verbinden und keine Order senden.
 
 ## Aufs iPhone
@@ -9,11 +9,8 @@ Die App kann keine Wallet verbinden und keine Order senden.
 3. Ab jetzt startet SOUL wie eine App, ohne Browserleiste, und läuft auch offline.
 
 ## Was drin ist
-Konto mit Verlauf, Scanner, Positionen, Verlauf, Strategie-Einstellungen und Not-Stopp.
+Zeigt live, was die lernenden Paper-Bots auf dem Laptop mit echten pump.fun-Daten handeln (Konto, Scanner, Positionen, Verlauf, Bots und Lernen, Not-Stopp). Verbindung über Tailscale; Adresse und Zugangscode bleiben nur auf dem Handy. Anleitung: `docs/SOUL Handy-App.md` im SOUL-Repository.
 Kosten: 1,25 % Gebühr je Seite, mindestens 1 % Slippage, Prioritätsgebühr 0,0005 SOL.
 
-## Strategie bleibt privat
-Im Code stehen nur **Beispielwerte**. Eigene Werte trägt man unter „Regeln“ ein; sie werden nur im Speicher
-des eigenen Geräts abgelegt (localStorage) und nie hochgeladen. Neues Handy oder Browserdaten gelöscht → neu eintragen.
-
-Dateien: `index.html` (App), `manifest.webmanifest` + Symbole (Home-Bildschirm), `sw.js` (offline).
+## Privat
+Im Code stehen keine Strategie und keine Schlüssel. Alle Werte kommen live vom eigenen Laptop.
