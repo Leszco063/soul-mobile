@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#070b12">
+<title>SOUL Paper</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="SOUL">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhiges Cockpit, ehrlich – Paper, nie Echtgeld.
+   IDEA: SOUL Command Center als iPhone-App, Glas nur auf Leisten.
+   PICTURE: grosse Paper-Kontokurve oben, darunter die Notbremsen.
+   COLOUR/TYPE: Nacht-Blau, Mint als einziger Akzent, Rot nur fuer Verlust; SF/Inter + Plex Mono fuer Zahlen.
+   LAYOUT: eine Spalte bis 480px, schwebende Tab-Leiste unten, Kopfleiste oben. */
+:root{color-scheme:dark;--bg:#070b12;--base:#0c131d;--elev:#121c29;--elev2:#182434;--ink:#eaf2fb;--ink2:#9db0c4;--ink3:#6f8296;--line:rgba(173,199,224,.13);
+--mint:#34e8a8;--mint-ink:#03251a;--red:#ff6f6b;--amber:#ffc268;--blue:#4fb6ff;
+--glass:rgba(22,32,46,.62);--glass-thick:rgba(18,26,38,.96);--blur:saturate(180%) blur(28px);
+--rim1:rgba(255,255,255,.42);--rim2:rgba(255,255,255,.06);--rim3:rgba(255,255,255,.2);
+--mono:'IBM Plex Mono',ui-monospace,monospace;--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;
+--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(900px 520px at 10% -10%,rgba(52,232,168,.13),transparent 60%),radial-gradient(800px 480px at 110% 10%,rgba(79,182,255,.12),transparent 55%),linear-gradient(180deg,#070b12,#0a1119 60%,#0b1017);background-attachment:fixed;color:var(--ink);font:16px/1.45 var(--sans);overflow-x:clip;min-height:100vh}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.up{color:var(--mint)}.down{color:var(--red)}.muted{color:var(--ink2)}
+.glass{position:relative;isolation:isolate;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 .5px 0 rgba(255,255,255,.28),0 18px 44px rgba(0,0,0,.45)}
+.glass::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 34%,transparent 62%)}
+.glass::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,var(--rim1),var(--rim2) 45%,var(--rim3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--glass-thick)}}
+@media (prefers-reduced-transparency:reduce){.glass{background:var(--glass-thick);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 76px) 16px calc(env(safe-area-inset-bottom) + 108px)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:active{transform:scale(.97);filter:brightness(1.15)}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:fixed;z-index:20;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);width:min(448px,calc(100% - 24px));height:56px;border-radius:28px;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.16em;font-size:15px}
+.brand svg{filter:drop-shadow(0 0 8px rgba(52,232,168,.55))}
+.chip{font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px;background:rgba(255,194,104,.14);color:var(--amber);letter-spacing:0}
+.state{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.dot.on{background:var(--mint);box-shadow:0 0 0 4px rgba(52,232,168,.14),0 0 12px rgba(52,232,168,.6)}
+.dot.halt{background:var(--red);box-shadow:0 0 0 4px rgba(255,111,107,.16)}
+.stop{height:40px;padding:0 14px;border-radius:20px;background:linear-gradient(180deg,#ff7a76,#d8403b);color:#fff;font-weight:600;font-size:14px;box-shadow:0 8px 20px rgba(255,111,107,.28)}
+.stop.resume{background:linear-gradient(180deg,#3deeb0,#12a978);color:var(--mint-ink);box-shadow:0 8px 20px rgba(52,232,168,.28)}
+</style>
+<header class="top glass" role="banner">
+  <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#34e8a8" stroke-width="2"/><path d="M7 14.5c1.6 2 8.4 2 10 0M8.5 9.5h.01M15.5 9.5h.01" stroke="#34e8a8" stroke-width="2.2" stroke-linecap="round"/></svg>SOUL</div>
+  <span class="chip">Paper</span>
+  <div class="state"><span class="dot on" id="dot"></span><span id="stateTxt">läuft</span></div>
+  <button class="stop" id="stopBtn" aria-label="Not-Stopp: alle Paper-Positionen schließen">Stopp</button>
+</header>
+
+<main class="app">
+
+<style>
+.view{display:none}.view.on{display:block;animation:in .32s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:28px;line-height:1.15;font-weight:700;margin:6px 2px 14px;letter-spacing:-.02em}
+h2{font-size:17px;font-weight:600;margin:22px 4px 10px}
+.card{background:var(--elev);border-radius:22px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 .5px 0 rgba(255,255,255,.07)}
+.note{font-size:13px;color:var(--ink2);margin:10px 4px 0}
+.hero .lbl{font-size:13px;color:var(--ink2)}
+.hero .bal{font-size:clamp(34px,10vw,44px);font-weight:600;margin:2px 0 2px;text-shadow:0 0 30px rgba(52,232,168,.22)}
+.hero .chg{font-size:15px}
+.fig{position:relative;height:170px;margin:14px -6px 0}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--elev);border-radius:18px;padding:12px}
+.kpi b{display:block;font-size:20px;font-weight:600}.kpi span{font-size:12px;color:var(--ink2)}
+.meter{margin:12px 0 0}.meter .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.bar{height:8px;border-radius:8px;background:var(--elev2);overflow:hidden}.bar i{display:block;height:100%;border-radius:8px;background:var(--mint);transition:width .4s var(--ease)}
+.bar i.warn{background:var(--amber)}.bar i.bad{background:var(--red)}
+</style>
+<section class="view on" id="v-home" aria-label="Übersicht">
+  <h1>Paper-Konto</h1>
+  <div class="card hero">
+    <div class="lbl">Wert inklusive offener Positionen</div>
+    <div class="bal num" id="bal">1.000,00 $</div>
+    <div class="chg num" id="chg">±0,00 $ seit Start</div>
+    <div class="fig"><svg id="eq" role="img" aria-label="Verlauf des Paper-Kontos"></svg></div>
+  </div>
+  <div class="grid3">
+    <div class="kpi"><b class="num" id="kTrades">0</b><span>Abgeschlossen</span></div>
+    <div class="kpi"><b class="num" id="kHit">–</b><span>Treffer</span></div>
+    <div class="kpi"><b class="num" id="kDd">0 %</b><span>Max. Rückgang</span></div>
+  </div>
+  <h2>Notbremsen heute</h2>
+  <div class="card" id="brakes"></div>
+  <p class="note" id="clock">Simulierte Zeit: Tag 1, 00:00</p>
+  <p class="note">Beispieldaten: Kurse sind modellierte pump.fun-Verläufe (wie <span class="num">soul_paper.py</span>), kein Live-Markt und kein Gewinnbeweis.</p>
+</section>
+
+<style>
+.list{background:var(--elev);border-radius:22px;overflow:hidden}
+.item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;position:relative}
+.item+.item::before{content:"";position:absolute;top:0;left:66px;right:0;height:.5px;background:var(--line)}
+.ava{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:15px;color:#06121c}
+.item .t{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .r{text-align:right;font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-top:3px;font-family:var(--sans)}
+.tag.wait{background:rgba(79,182,255,.14);color:var(--blue)}.tag.no{background:rgba(157,176,196,.12);color:var(--ink2)}
+.tag.in{background:rgba(52,232,168,.16);color:var(--mint)}.tag.dip{background:rgba(255,194,104,.15);color:var(--amber)}
+.curve{height:4px;border-radius:4px;background:var(--elev2);margin-top:6px;overflow:hidden}.curve i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--mint))}
+.empty{padding:28px 18px;text-align:center;color:var(--ink2);font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--elev);border-radius:12px;padding:3px;margin:0 0 12px}
+.seg button{height:36px;border-radius:9px;font-size:14px;color:var(--ink2)}
+.seg button.on{background:var(--elev2);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+</style>
+<section class="view" id="v-scan" aria-label="Scanner">
+  <h1>Scanner</h1>
+  <div class="seg" role="tablist" aria-label="Filter">
+    <button class="on" data-f="all">Alle</button><button data-f="ok">Im Fenster</button><button data-f="dip">Dip-Alarm</button>
+  </div>
+  <div class="list" id="scan"></div>
+  <p class="note" id="scanNote"></p>
+</section>
+
+<style>
+.pos{background:var(--elev);border-radius:22px;padding:16px;margin-bottom:12px}
+.pos .hd{display:flex;align-items:center;gap:12px}
+.pos .pl{margin-left:auto;text-align:right;font-size:20px;font-weight:600}
+.lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:14px;font-size:13px;color:var(--ink2)}
+.lv b{display:block;color:var(--ink);font-size:15px;font-weight:600}
+.sell{margin-top:14px;width:100%;height:44px;border-radius:14px;background:var(--elev2);font-weight:600;font-size:15px}
+</style>
+<section class="view" id="v-pos" aria-label="Positionen">
+  <h1>Positionen</h1>
+  <div id="pos"></div>
+  <p class="note" id="posNote"></p>
+</section>
+
+<section class="view" id="v-hist" aria-label="Verlauf">
+  <h1>Verlauf</h1>
+  <div class="list" id="hist"></div>
+  <p class="note">Kosten eingerechnet: 1,25 % Gebühr je Seite, mindestens 1 % Slippage, Prioritätsgebühr 0,0005 SOL je Order.</p>
+</section>
+
+<style>
+.set{background:var(--elev);border-radius:22px;overflow:hidden}
+.set .row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 16px;position:relative;font-size:15px}
+.set .row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
+.set .row span:last-child{color:var(--ink2);text-align:right}
+.btnrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.btn{height:46px;border-radius:14px;background:var(--elev);font-weight:600;font-size:15px}
+.btn.primary{background:linear-gradient(180deg,#3deeb0,#12a978);color:var(--mint-ink)}
+.set input{width:92px;height:40px;border-radius:10px;border:0;background:var(--elev2);color:var(--ink);font:16px var(--mono);text-align:right;padding:0 10px}
+.set input:focus-visible{outline:2px solid var(--blue)}
+.set label{flex:1}
+.lock{display:flex;gap:12px;align-items:center;background:rgba(255,111,107,.1);border-radius:18px;padding:14px;margin-top:12px;font-size:14px;color:#ffd0ce}
+</style>
+<section class="view" id="v-set" aria-label="Regeln">
+  <h1>Regeln und Tempo</h1>
+  <h2>Zeitraffer</h2>
+  <div class="seg" id="speed" role="tablist" aria-label="Tempo"><button data-s="1">1 Min/s</button><button class="on" data-s="3">3 Min/s</button><button data-s="10">10 Min/s</button></div>
+  <h2>Meine Strategie</h2>
+  <p class="note" id="ruleSrc" style="margin:-4px 4px 10px"></p>
+  <form class="set" id="rules" autocomplete="off"></form>
+  <div class="btnrow"><button class="btn" id="exBtn" type="button">Beispielwerte</button><button class="btn primary" id="saveBtn" type="button">Speichern</button></div>
+  <div class="btnrow"><button class="btn" id="resetBtn">Neu starten</button><button class="btn" id="seedBtn">Neue Kurse</button></div>
+  <div class="lock"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="#ff8f8b" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#ff8f8b" stroke-width="2"/></svg><span>Echtgeld ist gesperrt. Diese App kann keine Wallet verbinden und keine Order senden.</span></div>
+  <p class="note">SOL-Kurs für die Prioritätsgebühr: 68 $ (Stand 03.12.2026, Annahme).</p>
+</section>
+
+</main>
+
+<style>
+.tabs{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(448px,calc(100% - 24px));height:66px;border-radius:33px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px}
+.tabs button{position:relative;border-radius:27px;display:grid;place-items:center;align-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--ink2);min-height:44px}
+.tabs button svg{width:22px;height:22px}
+.tabs button.on{color:var(--mint);background:rgba(255,255,255,.07)}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--mint);color:var(--mint-ink);font-size:11px;font-weight:700;display:none;place-items:center;padding:0 4px}
+.toast{position:fixed;z-index:30;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translate(-50%,-20px);width:min(420px,calc(100% - 32px));border-radius:20px;padding:13px 16px;font-size:14px;opacity:0;pointer-events:none;transition:.32s var(--ease)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<nav class="tabs glass" aria-label="Bereiche">
+  <button class="on" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17l5-5 4 3 7-8"/></svg>Konto</button>
+  <button data-v="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Scanner</button>
+  <button data-v="pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 10h16"/></svg>Positionen<span class="badge" id="posBadge"></span></button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Verlauf</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.8" fill="currentColor"/><circle cx="15" cy="12" r="1.8" fill="currentColor"/><circle cx="8" cy="17" r="1.8" fill="currentColor"/></svg>Regeln</button>
+</nav>
+<div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+// Oeffentliche BEISPIELWERTE – nicht die echte SOUL-Strategie. Eigene Werte speichert die App nur auf dem Geraet.
+const EX={dip:20,size:3,maxPos:3,hard:30,tp:80,tpPart:50,trail:35,timeStop:90,dayLoss:10,lossRow:5,maxTrades:30,minLiq:3000,mcMin:6000,mcMax:150000,minAge:10};
+const FIELDS=[['dip','Einstieg nach Dip','%',1,90],['size','Positionsgröße','%',.5,25],['maxPos','Offene Positionen','',1,10],['hard','Harter Stop','%',1,90],
+ ['tp','Teilverkauf bei Gewinn','%',5,1000],['tpPart','Teilverkauf-Anteil','%',5,100],['trail','Trailing Stop','%',1,90],['timeStop','Zeit-Stop','Min',5,1440],
+ ['dayLoss','Tagesverlust-Bremse','%',1,90],['lossRow','Verluste in Folge','',1,50],['maxTrades','Trades pro Tag','',1,500],
+ ['minLiq','Mindest-Liquidität','$',0,1e6],['mcMin','Marktkapital ab','$',0,1e8],['mcMax','Marktkapital bis','$',0,1e9],['minAge','Mindestalter','Min',0,1440]];
+let U={...EX}, own=false;
+try{const j=JSON.parse(localStorage.getItem('soulRules')||'null');if(j&&typeof j==='object'){for(const [k,,,lo,hi] of FIELDS){const v=+j[k];if(Number.isFinite(v)&&v>=lo&&v<=hi)U[k]=v}own=true}}catch(e){}
+const R={fee:.0125,slip:.01,prioSol:.0005,sol:68,migMc:28000};
+function applyRules(){Object.assign(R,{dip:U.dip/100,size:U.size/100,maxPos:Math.round(U.maxPos),hard:U.hard/100,tp:U.tp/100,tpPart:U.tpPart/100,trail:U.trail/100,
+  timeStop:Math.round(U.timeStop),dayLoss:U.dayLoss/100,lossRow:Math.round(U.lossRow),maxTrades:Math.round(U.maxTrades),minLiq:U.minLiq,mcMin:U.mcMin,mcMax:U.mcMax,minAge:Math.round(U.minAge)})}
+applyRules();
+const START=1000, $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const fmt=(v,d=2)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=v=>fmt(v)+' $', sgn=v=>(v>=0?'+':'−')+fmt(Math.abs(v))+' $', pct=v=>(v>=0?'+':'−')+fmt(Math.abs(v*100),1)+' %';
+const NAMES=['BREZEL','DACKEL','LAMA','FROSCH','TURBO','MOND','KRABBE','FUCHS','WURST','KATZE','ROBO','BLITZ','NEBEL','PIXEL','OTTER','KOMET','SCHAF','GECKO','ZEBRA','MOCHI'];
+const COLS=['#34e8a8','#4fb6ff','#ffc268','#ff9fd0','#b8a5ff','#7ef0e0'];
+let rng,S,speed=3,filter='all',view='home',timer=null;
+
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(){let u=0,v=0;while(!u)u=rng();while(!v)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function path(n=200){const a=rng();let drift,vol;
+  if(a<.6){drift=-.015;vol=.06}else if(a<.9){drift=-.003;vol=.05}else{drift=.03;vol=.08}
+  const p=[1];for(let i=0;i<n-1;i++){if(a>=.9&&i===Math.floor(n*.4))drift=-.02;p.push(Math.max(.0001,p[p.length-1]*(1+drift+gauss()*vol)))}return p}
+function newToken(){const nm=NAMES[Math.floor(rng()*NAMES.length)]+(Math.floor(rng()*90)+10);
+  return{id:S.nextId++,name:nm,col:COLS[Math.floor(rng()*COLS.length)],mc0:7000+rng()*18000,p:path(),i:0,armed:false,traded:false,born:S.min}}
+function reset(seed){rng=mulberry(seed||Date.now());
+  S={min:0,cash:START,dayStart:START,peak:START,maxDd:0,tokens:[],pos:[],hist:[],eq:[START],dayTrades:0,row:0,halt:null,manualStop:false,nextId:1,seed:seed};
+  for(let k=0;k<5;k++)S.tokens.push(newToken());render()}
+
+const mc=t=>t.mc0*t.p[t.i], liq=t=>Math.min(mc(t)*.41,11600), price=t=>t.p[t.i];
+const inWin=t=>(S.min-t.born)>=R.minAge&&mc(t)>=R.mcMin&&mc(t)<=R.mcMax&&liq(t)>=R.minLiq;
+const prio=()=>R.prioSol*R.sol;
+const posVal=p=>p.qty*price(p.t)*(1-R.slip)*(1-R.fee);
+const equity=()=>S.cash+S.pos.reduce((a,p)=>a+posVal(p),0);
+
+function buy(t){const stake=equity()*R.size;if(S.cash<stake+stake*R.fee+prio())return;
+  const ep=price(t)*(1+R.slip);S.cash-=stake+stake*R.fee+prio();
+  S.pos.push({t,entry:ep,qty:stake/ep,qty0:stake/ep,stake,cost:stake*R.fee+prio(),got:0,tpDone:false,high:ep,opened:S.min});
+  t.traded=true;S.dayTrades++}
+function sell(p,q,why){const v=price(p.t)*(1-R.slip)*q, f=v*R.fee+prio();S.cash+=v-f;p.got+=v;p.cost+=f;p.qty-=q;
+  if(p.qty<=1e-12){S.pos=S.pos.filter(x=>x!==p);const pnl=p.got-p.stake-p.cost;
+    S.hist.unshift({name:p.t.name,col:p.t.col,pnl,ret:pnl/p.stake,why,min:S.min,dur:S.min-p.opened});
+    S.row=pnl<0?S.row+1:0;
+    if(S.row>=R.lossRow)brake(R.lossRow+' Verluste in Folge – Pause bis morgen');}}
+function brake(msg){if(!S.halt){S.halt=msg;toast('Notbremse: '+msg)}}
+
+function step(){S.min++;
+  if(S.min%1440===0){S.dayStart=equity();S.dayTrades=0;S.row=0;if(S.halt){S.halt=null;toast('Neuer Tag – Notbremsen zurückgesetzt')}}
+  if(S.min%4===0)S.tokens.push(newToken());
+  for(const t of S.tokens)if(t.i<t.p.length-1)t.i++;
+  for(const p of [...S.pos]){const pr=price(p.t);p.high=Math.max(p.high,pr);
+    if(pr<=p.entry*(1-R.hard)){sell(p,p.qty,'Harter Stop −'+U.hard+' %');continue}
+    if(!p.tpDone&&pr>=p.entry*(1+R.tp)){sell(p,p.qty0*R.tpPart,'');p.tpDone=true;p.high=pr}
+    if(p.tpDone&&pr<=p.high*(1-R.trail)){sell(p,p.qty,'Teilverkauf + Trailing Stop');continue}
+    if(S.min-p.opened>=R.timeStop||p.t.i>=p.t.p.length-1)sell(p,p.qty,'Zeit-Stop '+R.timeStop+' Min')}
+  if((equity()-S.dayStart)<=-R.dayLoss*S.dayStart)brake('Tagesverlust '+U.dayLoss+' % erreicht – Pause bis morgen');
+  if(S.dayTrades>=R.maxTrades)brake(R.maxTrades+' Trades heute – Pause bis morgen');
+  const live=!S.halt&&!S.manualStop;
+  for(const t of S.tokens){if(t.traded)continue;const i=t.i;
+    if(t.armed&&live&&inWin(t)&&t.p[i]>t.p[i-1]&&S.pos.length<R.maxPos){buy(t);t.armed=false;continue}
+    if(i>=16){const hi=Math.max(...t.p.slice(i-15,i+1));t.armed=t.p[i]<=hi*(1-R.dip)}}
+  S.tokens=S.tokens.filter(t=>t.i<t.p.length-1||S.pos.some(p=>p.t===t)).slice(-16);
+  const e=equity();S.peak=Math.max(S.peak,e);S.maxDd=Math.max(S.maxDd,(S.peak-e)/S.peak);
+  if(S.min%5===0){S.eq.push(e);if(S.eq.length>400)S.eq.shift()}}
+
+function tick(){for(let k=0;k<speed;k++)step();render()}
+function run(){clearInterval(timer);timer=setInterval(tick,1000)}
+
+function drawEq(){const s=$('#eq'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const d=S.eq.length>1?S.eq:[START,START],lo=Math.min(...d,START)*.995,hi=Math.max(...d,START)*1.005,
+  x=i=>i/(d.length-1)*(W-12)+6,y=v=>H-8-(v-lo)/(hi-lo||1)*(H-24);
+  const pts=d.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' '),up=d[d.length-1]>=START,c=up?'#34e8a8':'#ff6f6b';
+  s.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".32"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+  <line x1="6" x2="${W-6}" y1="${y(START)}" y2="${y(START)}" stroke="rgba(173,199,224,.22)" stroke-dasharray="3 5"/>
+  <text x="${W-6}" y="${y(START)-6}" text-anchor="end" fill="#6f8296" font-size="11">Start 1.000 $</text>
+  <polygon points="${x(0)},${H} ${pts} ${x(d.length-1)},${H}" fill="url(#g)"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="${x(d.length-1)}" cy="${y(d[d.length-1])}" r="4" fill="${c}"/>`}
+const eqObs=new ResizeObserver(drawEq);eqObs.observe($('#eq'));
+
+function meter(lbl,val,max,txt){const r=Math.min(1,val/max),cl=r>=1?'bad':r>=.6?'warn':'';
+  return`<div class="meter"><div class="row"><span>${lbl}</span><span class="num muted">${txt}</span></div><div class="bar"><i class="${cl}" style="width:${(r*100).toFixed(0)}%"></i></div></div>`}
+function ava(t){return`<div class="ava" style="background:${t.col}">${t.name[0]}</div>`}
+
+function render(){const e=equity(),ch=e-START,closed=S.hist.length,wins=S.hist.filter(h=>h.pnl>0).length;
+  $('#bal').textContent=usd(e);$('#chg').textContent=sgn(ch)+' seit Start ('+pct(ch/START)+')';$('#chg').className='chg num '+(ch>=0?'up':'down');
+  $('#kTrades').textContent=closed;$('#kHit').textContent=closed?fmt(wins/closed*100,0)+' %':'–';$('#kDd').textContent=fmt(S.maxDd*100,1)+' %';
+  const dl=Math.max(0,(S.dayStart-e)/S.dayStart);
+  $('#brakes').innerHTML=meter('Tagesverlust',dl,R.dayLoss,fmt(dl*100,1)+' / '+fmt(U.dayLoss,0)+' %')+meter('Verluste in Folge',S.row,R.lossRow,S.row+' / '+R.lossRow)+meter('Trades heute',S.dayTrades,R.maxTrades,S.dayTrades+' / '+R.maxTrades);
+  const d=Math.floor(S.min/1440)+1,hh=String(Math.floor(S.min%1440/60)).padStart(2,'0'),mm=String(S.min%60).padStart(2,'0');
+  $('#clock').textContent=`Simulierte Zeit: Tag ${d}, ${hh}:${mm} · Zeitraffer ${speed} Min pro Sekunde`;
+  const halted=S.manualStop||S.halt;$('#dot').className='dot '+(halted?'halt':'on');
+  $('#stateTxt').textContent=S.manualStop?'gestoppt':S.halt?'Pause':'läuft';
+  $('#stopBtn').textContent=S.manualStop?'Weiter':'Stopp';$('#stopBtn').classList.toggle('resume',S.manualStop);
+  const b=$('#posBadge');b.textContent=S.pos.length;b.style.display=S.pos.length?'grid':'none';
+  drawEq();
+  let tk=[...S.tokens].reverse();
+  if(filter==='ok')tk=tk.filter(inWin);if(filter==='dip')tk=tk.filter(t=>t.armed&&!t.traded);
+  $('#scan').innerHTML=tk.length?tk.map(t=>{const held=S.pos.some(p=>p.t===t),age=S.min-t.born,prog=Math.min(100,mc(t)/R.migMc*100);
+    const tag=held?'<span class="tag in">gekauft</span>':t.traded?'<span class="tag no">gehandelt</span>':t.armed?'<span class="tag dip">Dip −'+fmt(U.dip,0)+' %</span>':inWin(t)?'<span class="tag wait">beobachtet</span>':'<span class="tag no">'+(age<R.minAge?'zu jung':'außerhalb')+'</span>';
+    return`<div class="item">${ava(t)}<div><div class="t">$${t.name}</div><div class="s num">MK ${fmt(mc(t),0)} $ · Liq ${fmt(liq(t),0)} $ · ${age} Min</div><div class="curve" title="Fortschritt der Bonding Curve"><i style="width:${prog.toFixed(0)}%"></i></div></div><div class="r">${tag}</div></div>`}).join(''):'<div class="empty">Gerade nichts in diesem Filter.</div>';
+  $('#pos').innerHTML=S.pos.length?S.pos.map((p,k)=>{const pr=price(p.t),r=pr*(1-R.slip)*(1-R.fee)/p.entry-1,val=posVal(p);
+    return`<div class="pos"><div class="hd">${ava(p.t)}<div><div class="t" style="font-weight:600">$${p.t.name}</div><div class="s muted" style="font-size:13px">seit ${S.min-p.opened} Min${p.tpDone?' · Hälfte verkauft':''}</div></div><div class="pl num ${r>=0?'up':'down'}">${pct(r)}</div></div>
+    <div class="lv"><div>Einsatz<b class="num">${usd(p.stake)}</b></div><div>Wert jetzt<b class="num">${usd(val)}</b></div>
+    <div>Harter Stop<b class="num">${fmt(p.entry*(1-R.hard)*p.t.mc0,0)} $ MK</b></div><div>${p.tpDone?'Trailing ab':'Teilverkauf bei'}<b class="num">${fmt((p.tpDone?p.high*(1-R.trail):p.entry*(1+R.tp))*p.t.mc0,0)} $ MK</b></div></div>
+    <button class="sell" data-k="${k}">Paper verkaufen</button></div>`}).join(''):'<div class="list"><div class="empty">Keine offene Position. Der Scanner kauft nur nach einem Dip mit Rückkehr.</div></div>';
+  $('#hist').innerHTML=S.hist.length?S.hist.slice(0,60).map(h=>`<div class="item">${ava(h)}<div><div class="t">$${h.name}</div><div class="s">${h.why} · ${h.dur} Min</div></div><div class="r num ${h.pnl>=0?'up':'down'}">${sgn(h.pnl)}<br><span class="muted" style="font-size:12px">${pct(h.ret)}</span></div></div>`).join(''):'<div class="empty">Noch keine abgeschlossenen Trades.</div>'}
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3200)}
+function show(v){view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  try{localStorage.setItem('soulTab',v)}catch(e){};if(v==='home')drawEq();window.scrollTo(0,0)}
+
+function notes(){
+  $('#scanNote').textContent=`Filter: Liquidität ab ${fmt(U.minLiq,0)} $, Marktkapital ${fmt(U.mcMin,0)}–${fmt(U.mcMax,0)} $, Alter ab ${R.minAge} Minuten. Einstieg nach ${fmt(U.dip,0)} % Rückgang vom 15-Minuten-Hoch plus Rückkehr der Käufer.`;
+  $('#posNote').textContent=`Höchstens ${R.maxPos} offen, je ${fmt(U.size,1)} % des Kontos. Harter Stop −${fmt(U.hard,0)} %, bei +${fmt(U.tp,0)} % ${fmt(U.tpPart,0)} % verkaufen, danach Trailing Stop ${fmt(U.trail,0)} %, Zeit-Stop nach ${R.timeStop} Minuten.`;
+  $('#ruleSrc').textContent=own?'Deine eigenen Werte – nur auf diesem Gerät gespeichert, nie auf GitHub.':'Beispielwerte (öffentlich). Trag deine Werte ein und tippe auf Speichern – sie bleiben nur auf diesem Gerät.'}
+function form(){$('#rules').innerHTML=FIELDS.map(([k,l,u,lo,hi])=>`<div class="row"><label for="r-${k}">${l}${u?' ('+u+')':''}</label><input id="r-${k}" type="number" inputmode="decimal" step="any" min="${lo}" max="${hi}" value="${U[k]}"></div>`).join('')}
+form();notes();
+$('#saveBtn').addEventListener('click',()=>{const n={...U};for(const [k,l,,lo,hi] of FIELDS){const v=+$('#r-'+k).value;if(!Number.isFinite(v)||v<lo||v>hi){toast(l+': bitte '+lo+' bis '+hi);$('#r-'+k).focus();return}n[k]=v}
+  if(n.mcMin>=n.mcMax){toast('Marktkapital ab muss kleiner sein als bis');return}
+  U=n;own=true;try{localStorage.setItem('soulRules',JSON.stringify(U))}catch(e){toast('Speichern auf diesem Gerät nicht möglich')}
+  applyRules();notes();reset(S.seed);toast('Gespeichert – nur auf diesem Gerät')});
+$('#exBtn').addEventListener('click',()=>{U={...EX};own=false;try{localStorage.removeItem('soulRules')}catch(e){}applyRules();form();notes();reset(S.seed);toast('Beispielwerte geladen')});
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+$$('[data-f]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;$$('[data-f]').forEach(x=>x.classList.toggle('on',x===b));render()}));
+$$('[data-s]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.s;$$('[data-s]').forEach(x=>x.classList.toggle('on',x===b));try{localStorage.setItem('soulSpeed',speed)}catch(e){};render()}));
+$('#pos').addEventListener('click',e=>{const b=e.target.closest('.sell');if(!b)return;const p=S.pos[+b.dataset.k];if(p){sell(p,p.qty,'Von Hand verkauft');render()}});
+$('#stopBtn').addEventListener('click',()=>{if(S.manualStop){S.manualStop=false;toast('Weiter – Scanner kauft wieder');}else{S.manualStop=true;[...S.pos].forEach(p=>sell(p,p.qty,'Not-Stopp'));toast('Not-Stopp: alle Paper-Positionen geschlossen')}render()});
+$('#resetBtn').addEventListener('click',()=>{reset(S.seed);toast('Neu gestartet mit 1.000 $ Paper-Geld')});
+$('#seedBtn').addEventListener('click',()=>{reset(Date.now());toast('Neue modellierte Kurse')});
+try{const v=localStorage.getItem('soulTab');const sp=+localStorage.getItem('soulSpeed');if(sp){speed=sp;$$('[data-s]').forEach(x=>x.classList.toggle('on',+x.dataset.s===sp))}reset(Date.now());if(v)show(v)}catch(e){reset(Date.now())}
+for(let k=0;k<90;k++)step();render();run();
+}
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+</script>
+</body>
+</html>
