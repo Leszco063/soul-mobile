@@ -162,6 +162,7 @@ h2{font-size:17px;font-weight:600;margin:22px 4px 10px}
   <div id="bots"></div>
   <h2>Was die Bots gelernt haben</h2>
   <div class="set" id="lern"></div>
+  <div id="connBox">
   <h2>Verbindung zum Laptop</h2>
   <form class="set" id="conn" autocomplete="off">
     <div class="row"><label for="cUrl" style="flex:none;width:76px">Adresse</label><input id="cUrl" type="url" inputmode="url" placeholder="https://msi.tailxxxx.ts.net"></div>
@@ -169,6 +170,7 @@ h2{font-size:17px;font-weight:600;margin:22px 4px 10px}
   </form>
   <button class="btn primary" id="saveConn" type="button">Verbinden</button>
   <p class="note">Adresse und Code bleiben nur auf diesem Handy gespeichert.</p>
+  </div>
   <div class="lock"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="#ff8f8b" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#ff8f8b" stroke-width="2"/></svg><span>Echtgeld ist gesperrt. Die Bots handeln nur mit Paper-Geld; es gibt keine Wallet und keine echte Order.</span></div>
 </section>
 
@@ -182,6 +184,26 @@ h2{font-size:17px;font-weight:600;margin:22px 4px 10px}
 .badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--mint);color:var(--mint-ink);font-size:11px;font-weight:700;display:none;place-items:center;padding:0 4px}
 .toast{position:fixed;z-index:30;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translate(-50%,-20px);width:min(420px,calc(100% - 32px));border-radius:20px;padding:13px 16px;font-size:14px;opacity:0;pointer-events:none;transition:.32s var(--ease)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+/* LAPTOP: ab 760 px zwei Spalten, ab 1080 px Cockpit mit allem auf einen Blick, keine Tab-Leiste */
+@media (min-width:760px){
+  .app{max-width:1480px;padding:96px 24px 40px;display:grid;gap:18px 22px;align-items:start;
+       grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"home home" "pos scan" "hist scan" "bots bots"}
+  .view,.view.on{display:block;animation:none}
+  #v-home{grid-area:home}#v-pos{grid-area:pos}#v-hist{grid-area:hist}#v-scan{grid-area:scan}#v-bots{grid-area:bots}
+  .tabs{display:none}
+  .top{width:min(1432px,calc(100% - 48px))}
+  .toast{top:84px}
+  h1{font-size:21px;margin:2px 4px 10px}
+  #scan,#hist{max-height:62vh;overflow:auto}#pos{max-height:34vh;overflow:auto}
+  .fig{height:220px}
+  #bots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}#bots .bot{margin:0}
+  #connBox,#saveConn{max-width:560px}
+}
+@media (min-width:1080px){
+  .app{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);
+       grid-template-areas:"home pos scan" "home hist scan" "bots bots bots"}
+  #scan{max-height:calc(100vh - 190px)}#hist{max-height:48vh}
+}
 </style>
 <nav class="tabs glass" aria-label="Bereiche">
   <button class="on" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17l5-5 4 3 7-8"/></svg>Konto</button>
@@ -205,7 +227,9 @@ const TYP={dip:'Dip-Kauf',momentum:'Momentum',frueh:'Früh-Einstieg',wallets:'Kl
 let cfg={url:'',code:''},Z=null,fehler='',timer=null;
 try{cfg=JSON.parse(localStorage.getItem('soulConn')||'null')||cfg}catch(e){}
 // Direkt vom Laptop geöffnet (http://localhost:8891): der Laptop gibt Adresse und Code selbst mit.
-if(window.SOUL_LOKAL&&SOUL_LOKAL.code){cfg={url:location.origin,code:SOUL_LOKAL.code}}
+if(window.SOUL_LOKAL&&SOUL_LOKAL.code){cfg={url:location.origin,code:SOUL_LOKAL.code};
+  document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('connBox'),s=document.getElementById('saveConn');
+    if(b)b.innerHTML='<h2>Verbindung</h2><p class="note">Direkt mit diesem Laptop verbunden – kein Handy und kein Tailscale nötig.</p>';if(s)s.style.display='none'})}
 $('#cUrl').value=cfg.url;$('#cCode').value=cfg.code;
 
 async function api(path,opt={}){
@@ -268,7 +292,8 @@ try{const v=localStorage.getItem('soulTab');if(v&&$('#v-'+v))show(v)}catch(e){}
 laden();timer=setInterval(()=>{if(!document.hidden)laden()},3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)laden()});
 }
-if('serviceWorker' in navigator&&location.hostname.endsWith('github.io')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if('serviceWorker' in navigator&&location.hostname.endsWith('github.io')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}window.addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{drawEq()},120)});
+}
 </script>
 </body>
 </html>
